@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para el amor de mi vida ❤️</title>
+    <style>
+        /* Optimización para móviles */
+        * { 
+            touch-action: manipulation; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fff0f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Título inicial */
+        #titulo-inicial {
+            position: absolute;
+            top: 15%;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #titulo-inicial h2 {
+            color: #d63384;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #titulo-inicial p {
+            color: #ff85c1;
+            font-weight: bold;
+        }
+
+        /* Globos */
+        .balloon {
+            position: absolute;
+            width: 75px;
+            height: 95px;
+            border-radius: 50%;
+            animation: floatUp 5s linear forwards;
+            z-index: 5;
+            box-shadow: inset -8px -8px 15px rgba(0,0,0,0.1);
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            width: 2px;
+            height: 40px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); }
+            100% { transform: translateY(-25vh) rotate(15deg); }
+        }
+
+        /* Pantalla de Mensaje */
+        #mensaje-final {
+            display: none;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(214, 51, 132, 0.2);
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        #countdown {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #ff1a75;
+            font-family: monospace; /* Números alineados */
+            background: #fff0f6;
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .sub-text {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="titulo-inicial">
+            <h2>Para el amor de mi vida</h2>
+            <p>¡Revienta 5 globos! 🎈</p>
+        </div>
+    </div>
+
+    <div id="mensaje-final">
+        <h1>falta tanto potito para el 14 ti amoooooo ❤️</h1>
+        <div id="countdown">00:00:00</div>
+        <span class="sub-text">horas : min : seg</span>
+    </div>
+
+    <script>
+        let popped = 0;
+        const totalToPop = 5;
+        const gameContainer = document.getElementById('game-container');
+        const finalScreen = document.getElementById('mensaje-final');
+        const countdownElement = document.getElementById('countdown');
+
+        function createBalloon() {
+            if (popped >= totalToPop) return;
+
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon';
+            
+            const colors = ['#ff4d94', '#ff75a0', '#ff1a75', '#ff85c1', '#fb406c'];
+            balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            balloon.style.left = (Math.random() * 80 + 10) + 'vw';
+
+            const popAction = (e) => {
+                e.preventDefault();
+                balloon.style.display = 'none';
+                popped++;
+                
+                if (popped === totalToPop) {
+                    setTimeout(showLoveMessage, 300);
+                }
+                balloon.remove();
+            };
+
+            balloon.addEventListener('touchstart', popAction);
+            balloon.addEventListener('mousedown', popAction);
+
+            gameContainer.appendChild(balloon);
+
+            setTimeout(() => { if(balloon.parentNode) balloon.remove(); }, 5000);
+        }
+
+        const gameInterval = setInterval(createBalloon, 800);
+
+        function showLoveMessage() {
+            clearInterval(gameInterval);
+            gameContainer.style.display = 'none';
+            finalScreen.style.display = 'block';
+            startTimer();
+        }
+
+        function startTimer() {
+            // Fecha objetivo: Mañana 14 de Febrero 2026
+            const targetDate = new Date("February 14, 2026 00:00:00").getTime();
+
+            const update = () => {
+                const now = new Date().getTime();
+                const diff = targetDate - now;
+
+                if (diff <= 0) {
+                    countdownElement.innerHTML = "¡FELIZ 14! ❤️";
+                    return;
+                }
+
+                const hrs = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                countdownElement.innerHTML = 
+                    `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            update();
+            setInterval(update, 1000);
+        }
+    </script>
+</body>
+</html>
